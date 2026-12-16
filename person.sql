@@ -193,7 +193,7 @@ WHERE PERSON_ID = 112;
 
 SELECT PERSON_ID
 FROM person
-WHERE NAME LIKE '_____';
+WHERE NAME LIKE '_____'; 
 
 
 -- ============================================================
