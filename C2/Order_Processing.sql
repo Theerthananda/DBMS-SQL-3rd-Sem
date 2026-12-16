@@ -20,7 +20,6 @@ CREATE TABLE Customer (
     City VARCHAR(30)
 );
 
--- Display table structure.
 DESC Customer;
 
 
@@ -36,7 +35,6 @@ CREATE TABLE Orders (
     FOREIGN KEY (Customer_id) REFERENCES Customer(Customer_id)
 );
 
--- Display table structure.
 DESC Orders;
 
 
@@ -51,7 +49,6 @@ CREATE TABLE Order_Item (
     FOREIGN KEY (Order_id) REFERENCES Orders(Order_id)
 );
 
--- Display table structure.
 DESC Order_Item;
 
 
@@ -64,7 +61,6 @@ CREATE TABLE Item (
     Unit_price INT
 );
 
--- Display table structure.
 DESC Item;
 
 
@@ -77,7 +73,6 @@ CREATE TABLE Warehouse (
     City VARCHAR(30)
 );
 
--- Display table structure.
 DESC Warehouse;
 
 
@@ -93,7 +88,6 @@ CREATE TABLE Shipment (
     FOREIGN KEY (Warehouse_id) REFERENCES Warehouse(Warehouse_id)
 );
 
--- Display table structure.
 DESC Shipment;
 
 
@@ -107,13 +101,12 @@ DESC Shipment;
 -- ============================================================
 
 INSERT INTO Customer VALUES
-(101, 'Anitha',  'Mysore'),
+(101, 'Anitha', 'Mysore'),
 (102, 'Sumitha', 'Bangalore'),
-(103, 'Suresh',  'Mysore'),
-(104, 'Sita',    'Mangalore'),
-(105, 'Appu',    'Hassan');
+(103, 'Suresh', 'Mysore'),
+(104, 'Sita', 'Mangalore'),
+(105, 'Appu', 'Hassan');
 
--- Display all records.
 SELECT * FROM Customer;
 
 
@@ -124,11 +117,10 @@ SELECT * FROM Customer;
 INSERT INTO Orders VALUES
 (201, '2026-11-21', 101, 2000),
 (202, '2026-11-26', 102, 2020),
-(203, '2026-11-22', 103,  200),
+(203, '2026-11-22', 103, 200),
 (204, '2026-11-30', 104, 4000),
-(205, '2026-11-23', 105,  100);
+(205, '2026-11-23', 105, 100);
 
--- Display all records.
 SELECT * FROM Orders;
 
 
@@ -143,7 +135,6 @@ INSERT INTO Order_Item VALUES
 (204, 304, 2),
 (205, 305, 1);
 
--- Display all records.
 SELECT * FROM Order_Item;
 
 
@@ -154,11 +145,10 @@ SELECT * FROM Order_Item;
 INSERT INTO Item VALUES
 (301, 2000),
 (302, 2020),
-(303,  200),
+(303, 200),
 (304, 4000),
-(305,  100);
+(305, 100);
 
--- Display all records.
 SELECT * FROM Item;
 
 
@@ -173,7 +163,6 @@ INSERT INTO Warehouse VALUES
 ('W4', 'Mangalore'),
 ('W5', 'Hassan');
 
--- Display all records.
 SELECT * FROM Warehouse;
 
 
@@ -188,7 +177,6 @@ INSERT INTO Shipment VALUES
 (204, 'W4', '2026-11-24'),
 (205, 'W5', '2026-11-21');
 
--- Display all records.
 SELECT * FROM Shipment;
 
 
@@ -202,9 +190,9 @@ SELECT * FROM Shipment;
 -- shipped from warehouse W2.
 -- ============================================================
 
-SELECT S.Order_id, S.Shipment_date
-FROM Shipment S
-WHERE S.Warehouse_id = 'W2';
+SELECT Order_id, Shipment_date
+FROM Shipment
+WHERE Warehouse_id = 'W2';
 
 
 -- ============================================================
