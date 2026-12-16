@@ -88,6 +88,7 @@ SELECT * FROM Salesperson;
 
 INSERT INTO Trips VALUES
 ('S101', 'Mysore',    'Bangalore',     '2026-01-05', '2026-01-07', 101),
+('S101', 'Mysore',    'Bangalore1',    '2026-02-05', '2026-01-07', 106),
 ('S102', 'Mysore',    'Delhi',         '2026-02-10', '2026-02-15', 102),
 ('S103', 'Bangalore', 'San Francisco', '2026-03-01', '2026-03-09', 103),
 ('S104', 'Mysore',    'San Francisco', '2026-04-01', '2026-04-05', 104),
@@ -106,7 +107,8 @@ INSERT INTO Expenses VALUES
 (102, 2, 10000),
 (103, 3,  7500),
 (104, 1,  2500),
-(105, 2,  4000);
+(105, 2,  4000),
+(106, 1,  10000);
 
 -- Display all records.
 SELECT * FROM Expenses;
@@ -122,17 +124,13 @@ SELECT * FROM Expenses;
 -- trips whose expenses exceed Rs. 5000.
 -- ============================================================
 
-SELECT Trips.*
-FROM Trips
-JOIN Expenses
-ON Trips.Trip_id = Expenses.Trip_id
-GROUP BY Trips.Trip_id,
-         Trips.Salesperson_SSN,
-         Trips.From_city,
-         Trips.To_city,
-         Trips.Departure_date,
-         Trips.Return_date
-HAVING SUM(Expenses.Expense_amount) > 5000;
+SELECT T.*
+FROM Trips T
+JOIN Expenses E
+ON T.Trip_id = E.Trip_id
+GROUP BY T.Trip_id, T.Salesperson_SSN, T.From_city,
+         T.To_city, T.Departure_date, T.Return_date
+HAVING SUM(E.Expense_amount) > 5000;
 
 
 -- ============================================================
@@ -140,12 +138,11 @@ HAVING SUM(Expenses.Expense_amount) > 5000;
 -- trips to San Francisco.
 -- ============================================================
 
-SELECT Salesperson.Salesperson_SSN,
-       Salesperson.Salesperson_Name
-FROM Salesperson
-JOIN Trips
-ON Salesperson.Salesperson_SSN = Trips.Salesperson_SSN
-WHERE Trips.To_city = 'San Francisco';
+SELECT S.Salesperson_SSN, S.Salesperson_Name
+FROM Salesperson S
+JOIN Trips T
+ON S.Salesperson_SSN = T.Salesperson_SSN
+WHERE T.To_city = 'San Francisco';
 
 
 -- ============================================================
@@ -153,13 +150,12 @@ WHERE Trips.To_city = 'San Francisco';
 -- salesperson with the name Raju.
 -- ============================================================
 
-SELECT Salesperson.Salesperson_Name,
-       SUM(Expenses.Expense_amount) AS Total_expenses
-FROM Salesperson
-JOIN Trips
-ON Salesperson.Salesperson_SSN = Trips.Salesperson_SSN
-JOIN Expenses
-ON Trips.Trip_id = Expenses.Trip_id
-WHERE Salesperson.Salesperson_Name = 'Raju'
-GROUP BY Salesperson.Salesperson_SSN,
-         Salesperson.Salesperson_Name;
+SELECT S.Salesperson_Name,
+       SUM(E.Expense_amount) AS Total_expenses
+FROM Salesperson S
+JOIN Trips T
+ON S.Salesperson_SSN = T.Salesperson_SSN
+JOIN Expenses E
+ON T.Trip_id = E.Trip_id
+WHERE S.Salesperson_Name = 'Raju'
+GROUP BY S.Salesperson_SSN, S.Salesperson_Name;
