@@ -1,3 +1,4 @@
+
 -- ============================================================
 -- CREATE DATABASE
 -- Consider the following relations for a database that keeps
@@ -15,10 +16,10 @@ USE Salesperson;
 -- ============================================================
 
 CREATE TABLE Salesperson (
-    SSN VARCHAR(10) PRIMARY KEY,
-    Name VARCHAR(30),
-    Start_year INT(4),
-    Dept_no INT(3)
+    Salesperson_SSN VARCHAR(10) PRIMARY KEY,
+    Salesperson_Name VARCHAR(30),
+    Start_year INT,
+    Department_number INT
 );
 
 -- Display table structure.
@@ -31,14 +32,14 @@ DESC Salesperson;
 -- ============================================================
 
 CREATE TABLE Trips (
-    SSN VARCHAR(10),
+    Salesperson_SSN VARCHAR(10),
     From_city VARCHAR(30),
     To_city VARCHAR(30),
     Departure_date DATE,
     Return_date DATE,
-    Trip_id INT(3),
-    PRIMARY KEY (Trip_id),
-    FOREIGN KEY (SSN) REFERENCES Salesperson(SSN)
+    Trip_id INT PRIMARY KEY,
+    FOREIGN KEY (Salesperson_SSN)
+        REFERENCES Salesperson(Salesperson_SSN)
 );
 
 -- Display table structure.
@@ -51,9 +52,9 @@ DESC Trips;
 -- ============================================================
 
 CREATE TABLE Expenses (
-    Trip_id INT(3),
-    Account_id INT(3),
-    Amount INT(6),
+    Trip_id INT,
+    Account_id INT,
+    Expense_amount INT,
     FOREIGN KEY (Trip_id) REFERENCES Trips(Trip_id)
 );
 
@@ -86,11 +87,11 @@ SELECT * FROM Salesperson;
 -- ============================================================
 
 INSERT INTO Trips VALUES
-('S101', 'Mysore',    'Bangalore',    '2026-01-05', '2026-01-07', 101),
-('S102', 'Mysore',    'Delhi',        '2026-02-10', '2026-02-15', 102),
-('S103', 'Bangalore', 'San Francisco','2026-03-01', '2026-03-09', 103),
-('S104', 'Mysore',    'San Francisco','2026-04-01', '2026-04-05', 104),
-('S105', 'Hassan',    'Mumbai',       '2026-05-01', '2026-05-04', 105);
+('S101', 'Mysore',    'Bangalore',     '2026-01-05', '2026-01-07', 101),
+('S102', 'Mysore',    'Delhi',         '2026-02-10', '2026-02-15', 102),
+('S103', 'Bangalore', 'San Francisco', '2026-03-01', '2026-03-09', 103),
+('S104', 'Mysore',    'San Francisco', '2026-04-01', '2026-04-05', 104),
+('S105', 'Hassan',    'Mumbai',        '2026-05-01', '2026-05-04', 105);
 
 -- Display all records.
 SELECT * FROM Trips;
@@ -121,14 +122,17 @@ SELECT * FROM Expenses;
 -- trips whose expenses exceed Rs. 5000.
 -- ============================================================
 
-SELECT *
+SELECT Trips.*
 FROM Trips
-WHERE Trip_id IN (
-    SELECT Trip_id
-    FROM Expenses
-    GROUP BY Trip_id
-    HAVING SUM(Amount) > 5000
-);
+JOIN Expenses
+ON Trips.Trip_id = Expenses.Trip_id
+GROUP BY Trips.Trip_id,
+         Trips.Salesperson_SSN,
+         Trips.From_city,
+         Trips.To_city,
+         Trips.Departure_date,
+         Trips.Return_date
+HAVING SUM(Expenses.Expense_amount) > 5000;
 
 
 -- ============================================================
@@ -136,13 +140,12 @@ WHERE Trip_id IN (
 -- trips to San Francisco.
 -- ============================================================
 
-SELECT SSN, Name
+SELECT Salesperson.Salesperson_SSN,
+       Salesperson.Salesperson_Name
 FROM Salesperson
-WHERE SSN IN (
-    SELECT SSN
-    FROM Trips
-    WHERE To_city = 'San Francisco'
-);
+JOIN Trips
+ON Salesperson.Salesperson_SSN = Trips.Salesperson_SSN
+WHERE Trips.To_city = 'San Francisco';
 
 
 -- ============================================================
@@ -150,14 +153,13 @@ WHERE SSN IN (
 -- salesperson with the name Raju.
 -- ============================================================
 
-SELECT SUM(Amount)
-FROM Expenses
-WHERE Trip_id IN (
-    SELECT Trip_id
-    FROM Trips
-    WHERE SSN IN (
-        SELECT SSN
-        FROM Salesperson
-        WHERE Name = 'Raju'
-    )
-);
+SELECT Salesperson.Salesperson_Name,
+       SUM(Expenses.Expense_amount) AS Total_expenses
+FROM Salesperson
+JOIN Trips
+ON Salesperson.Salesperson_SSN = Trips.Salesperson_SSN
+JOIN Expenses
+ON Trips.Trip_id = Expenses.Trip_id
+WHERE Salesperson.Salesperson_Name = 'Raju'
+GROUP BY Salesperson.Salesperson_SSN,
+         Salesperson.Salesperson_Name;
