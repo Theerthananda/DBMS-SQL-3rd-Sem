@@ -15,12 +15,11 @@ USE Company;
 -- ============================================================
 
 CREATE TABLE Customer (
-    C_id INT(3) PRIMARY KEY,
-    C_name VARCHAR(30),
+    Customer_id INT PRIMARY KEY,
+    Customer_name VARCHAR(30),
     City VARCHAR(30)
 );
 
--- Display table structure.
 DESC Customer;
 
 
@@ -29,14 +28,13 @@ DESC Customer;
 -- ============================================================
 
 CREATE TABLE Orders (
-    O_id INT(3) PRIMARY KEY,
-    O_date DATE,
-    C_id INT(3),
-    O_amt INT(6),
-    FOREIGN KEY (C_id) REFERENCES Customer(C_id)
+    Order_id INT PRIMARY KEY,
+    Order_date DATE,
+    Customer_id INT,
+    Order_amount INT,
+    FOREIGN KEY (Customer_id) REFERENCES Customer(Customer_id)
 );
 
--- Display table structure.
 DESC Orders;
 
 
@@ -45,13 +43,12 @@ DESC Orders;
 -- ============================================================
 
 CREATE TABLE Order_Item (
-    O_id INT(3),
-    item_id INT(3) PRIMARY KEY,
-    Quantity INT(5),
-    FOREIGN KEY (O_id) REFERENCES Orders(O_id)
+    Order_id INT,
+    Item_id INT PRIMARY KEY,
+    Quantity INT,
+    FOREIGN KEY (Order_id) REFERENCES Orders(Order_id)
 );
 
--- Display table structure.
 DESC Order_Item;
 
 
@@ -60,11 +57,10 @@ DESC Order_Item;
 -- ============================================================
 
 CREATE TABLE Item (
-    item_id INT(3) PRIMARY KEY,
-    unit_price INT(6)
+    Item_id INT PRIMARY KEY,
+    Unit_price INT
 );
 
--- Display table structure.
 DESC Item;
 
 
@@ -73,11 +69,10 @@ DESC Item;
 -- ============================================================
 
 CREATE TABLE Warehouse (
-    W_id VARCHAR(10) PRIMARY KEY,
+    Warehouse_id VARCHAR(10) PRIMARY KEY,
     City VARCHAR(30)
 );
 
--- Display table structure.
 DESC Warehouse;
 
 
@@ -86,14 +81,13 @@ DESC Warehouse;
 -- ============================================================
 
 CREATE TABLE Shipment (
-    O_id INT(3),
-    W_id VARCHAR(10),
-    ship_date DATE,
-    FOREIGN KEY (O_id) REFERENCES Orders(O_id),
-    FOREIGN KEY (W_id) REFERENCES Warehouse(W_id)
+    Order_id INT,
+    Warehouse_id VARCHAR(10),
+    Shipment_date DATE,
+    FOREIGN KEY (Order_id) REFERENCES Orders(Order_id),
+    FOREIGN KEY (Warehouse_id) REFERENCES Warehouse(Warehouse_id)
 );
 
--- Display table structure.
 DESC Shipment;
 
 
@@ -107,13 +101,12 @@ DESC Shipment;
 -- ============================================================
 
 INSERT INTO Customer VALUES
-(101, 'Anitha',  'Mysore'),
+(101, 'Anitha', 'Mysore'),
 (102, 'Sumitha', 'Bangalore'),
-(103, 'Suresh',  'Mysore'),
-(104, 'Sita',    'Mangalore'),
-(105, 'Appu',    'Hassan');
+(103, 'Suresh', 'Mysore'),
+(104, 'Sita', 'Mangalore'),
+(105, 'Appu', 'Hassan');
 
--- Display all records.
 SELECT * FROM Customer;
 
 
@@ -124,11 +117,10 @@ SELECT * FROM Customer;
 INSERT INTO Orders VALUES
 (201, '2026-11-21', 101, 2000),
 (202, '2026-11-26', 102, 2020),
-(203, '2026-11-22', 103,  200),
+(203, '2026-11-22', 103, 200),
 (204, '2026-11-30', 104, 4000),
-(205, '2026-11-23', 105,  100);
+(205, '2026-10-23', 105, 100);
 
--- Display all records.
 SELECT * FROM Orders;
 
 
@@ -143,7 +135,6 @@ INSERT INTO Order_Item VALUES
 (204, 304, 2),
 (205, 305, 1);
 
--- Display all records.
 SELECT * FROM Order_Item;
 
 
@@ -154,11 +145,10 @@ SELECT * FROM Order_Item;
 INSERT INTO Item VALUES
 (301, 2000),
 (302, 2020),
-(303,  200),
+(303, 200),
 (304, 4000),
-(305,  100);
+(305, 100);
 
--- Display all records.
 SELECT * FROM Item;
 
 
@@ -173,7 +163,6 @@ INSERT INTO Warehouse VALUES
 ('W4', 'Mangalore'),
 ('W5', 'Hassan');
 
--- Display all records.
 SELECT * FROM Warehouse;
 
 
@@ -186,9 +175,8 @@ INSERT INTO Shipment VALUES
 (202, 'W2', '2026-11-27'),
 (203, 'W3', '2026-11-23'),
 (204, 'W4', '2026-11-24'),
-(205, 'W5', '2026-11-21');
+(205, 'W5', '2026-12-21');
 
--- Display all records.
 SELECT * FROM Shipment;
 
 
@@ -202,9 +190,9 @@ SELECT * FROM Shipment;
 -- shipped from warehouse W2.
 -- ============================================================
 
-SELECT O_id, ship_date
+SELECT Order_id, Shipment_date
 FROM Shipment
-WHERE W_id = 'W2';
+WHERE Warehouse_id = 'W2';
 
 
 -- ============================================================
@@ -212,11 +200,14 @@ WHERE W_id = 'W2';
 -- name who ordered the supplied items.
 -- ============================================================
 
-SELECT DISTINCT W.W_id, W.City, C.C_name
-FROM Warehouse W, Shipment S, Orders O, Customer C
-WHERE W.W_id = S.W_id
-AND S.O_id = O.O_id
-AND O.C_id = C.C_id;
+SELECT DISTINCT W.Warehouse_id, W.City, C.Customer_name
+FROM Warehouse W
+JOIN Shipment S
+ON W.Warehouse_id = S.Warehouse_id
+JOIN Orders O
+ON S.Order_id = O.Order_id
+JOIN Customer C
+ON O.Customer_id = C.Customer_id;
 
 
 -- ============================================================
@@ -225,9 +216,10 @@ AND O.C_id = C.C_id;
 -- ============================================================
 
 SELECT O.*
-FROM Orders O, Shipment S
-WHERE O.O_id = S.O_id
-AND DATEDIFF(S.ship_date, O.O_date) > 30;
+FROM Orders O
+JOIN Shipment S
+ON O.Order_id = S.Order_id
+WHERE DATEDIFF(S.Shipment_date, O.Order_date) > 30;
 
 
 -- ============================================================
@@ -235,8 +227,12 @@ AND DATEDIFF(S.ship_date, O.O_date) > 30;
 -- name and order ID are supplied in the orders list.
 -- ============================================================
 
-SELECT DISTINCT W.W_id, W.City, C.C_name, O.O_id
-FROM Warehouse W, Shipment S, Orders O, Customer C
-WHERE W.W_id = S.W_id
-AND S.O_id = O.O_id
-AND O.C_id = C.C_id;
+SELECT DISTINCT W.Warehouse_id, W.City,
+       C.Customer_name, O.Order_id
+FROM Warehouse W
+JOIN Shipment S
+ON W.Warehouse_id = S.Warehouse_id
+JOIN Orders O
+ON S.Order_id = O.Order_id
+JOIN Customer C
+ON O.Customer_id = C.Customer_id;
