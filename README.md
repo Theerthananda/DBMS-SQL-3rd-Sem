@@ -25,7 +25,7 @@
 >
 > **Students are responsible for independently checking, understanding, testing and correcting the programs before submission.**
 
-> [!CAUTION]
+> !CAUTION
 > **DATABASE DELETION WARNING**
 >
 > All seven SQL scripts contain the following command.
